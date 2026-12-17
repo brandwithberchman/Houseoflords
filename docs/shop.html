@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0b0c">
+    <meta name="description" content="Shop the House of Lords streetwear collection.">
+    <title>Shop — House of Lords</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="catalog.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to products</a>
+    <div class="announcement"><span>DELIVERY OFFER</span><span class="announcement-note">Ask us about current delivery offers</span></div>
+
+    <header class="site-header">
+      <button class="icon-button menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu">
+        <span class="menu-lines" aria-hidden="true"></span>
+      </button>
+      <a class="wordmark" href="index.html#home" aria-label="House of Lords home">HOUSEOFLORDS.NG</a>
+      <div class="header-actions">
+        <button class="icon-button search-toggle" type="button" aria-label="Search products">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        </button>
+        <button class="icon-button cart-toggle" type="button" aria-label="Open shopping bag">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 12H4L5 8Z"></path><path d="M9 9V6a3 3 0 0 1 6 0v3"></path></svg>
+          <span class="cart-count" aria-live="polite">0</span>
+        </button>
+      </div>
+    </header>
+
+    <form class="search-bar" role="search" hidden>
+      <label class="sr-only" for="site-search">Search products</label>
+      <input id="site-search" type="search" placeholder="Search the collection">
+      <button class="text-button" type="submit">Search</button>
+      <button class="text-button" type="button" data-close-search>Close</button>
+    </form>
+
+    <nav class="menu-panel" id="site-menu" aria-label="Main navigation" hidden>
+      <button class="menu-close icon-button" type="button" aria-label="Close menu">×</button>
+      <a href="index.html">Home <span>01</span></a>
+      <a href="index.html#lookbook">Lookbook <span>02</span></a>
+      <a href="index.html#about">About us <span>03</span></a>
+      <a href="index.html#faqs">FAQs <span>04</span></a>
+      <a href="index.html#contact">Contact <span>05</span></a>
+      <a class="button button-outline menu-whatsapp" data-store-whatsapp href="https://wa.me/2349135639950?text=Hello%20House%20of%20Lords%2C%20I%27d%20like%20to%20make%20an%20enquiry." target="_blank" rel="noreferrer">Chat on WhatsApp <span aria-hidden="true">↗</span></a>
+    </nav>
+
+    <main id="main">
+      <section class="section shop-section" id="shop">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">THE FIRST DROP · 2024</p>
+            <h1 class="shop-title">Wear your<br class="mobile-break"> <em>crown.</em></h1>
+          </div>
+          <p class="section-intro">Everyday essentials with a point of view. Find your fit, pick your colour, and make it yours.</p>
+        </div>
+        <div class="shop-toolbar">
+          <div class="collection-tabs" role="group" aria-label="Filter by collection">
+            <button type="button" class="collection-tab is-active" data-collection="all" aria-pressed="true">All pieces</button>
+            <button type="button" class="collection-tab" data-collection="men" aria-pressed="false">Men</button>
+            <button type="button" class="collection-tab" data-collection="women" aria-pressed="false">Women</button>
+          </div>
+          <div class="toolbar-right">
+            <label class="filter-label" for="sort-products">Sort</label>
+            <select id="sort-products" aria-label="Sort products">
+              <option value="featured">Featured</option>
+              <option value="low">Price: low to high</option>
+              <option value="high">Price: high to low</option>
+              <option value="name">Name</option>
+            </select>
+            <button class="filter-trigger" type="button" aria-expanded="false" aria-controls="filter-panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10m-7 5h4"></path><circle cx="8" cy="7" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="11" cy="17" r="1.5"></circle></svg>
+              <span>Filter</span>
+            </button>
+          </div>
+        </div>
+        <div class="filter-panel" id="filter-panel" hidden>
+          <fieldset>
+            <legend>Colour</legend>
+            <label><input type="checkbox" name="colour" value="black"> Black</label>
+            <label><input type="checkbox" name="colour" value="white"> White</label>
+          </fieldset>
+          <fieldset>
+            <legend>Size</legend>
+            <label><input type="checkbox" name="size" value="S"> S</label>
+            <label><input type="checkbox" name="size" value="M"> M</label>
+            <label><input type="checkbox" name="size" value="L"> L</label>
+            <label><input type="checkbox" name="size" value="XL"> XL</label>
+          </fieldset>
+          <button class="text-button clear-filters" type="button">Clear filters</button>
+        </div>
+        <p class="result-count" aria-live="polite"></p>
+        <div class="product-grid" id="product-grid"></div>
+        <p class="empty-state" hidden>No pieces match those filters. Try another colour or size.</p>
+        <div class="shop-footer"><span>BUILT TO BE WORN YOUR WAY.</span><a class="text-link" href="index.html#lookbook">See the lookbook <span aria-hidden="true">↗</span></a></div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark footer-wordmark" href="index.html#home">HOUSEOFLORDS.NG</a>
+      <p>CREATE · EXPRESS · ENTERTAIN</p>
+      <div class="footer-links"><a href="shop.html">Shop</a><a href="index.html#about">Our story</a><a href="index.html#faqs">FAQs</a><a href="index.html#contact">Contact</a></div>
+      <div class="footer-socials" aria-label="Social media">
+        <a href="https://www.tiktok.com/@houseoflords.ng?_r=1&amp;_t=ZS-9BhTvCZ4W9s" target="_blank" rel="noreferrer" aria-label="House of Lords on TikTok">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 7.2a6.8 6.8 0 0 1-4.1-1.4v8.1a5.8 5.8 0 1 1-5-5.7v3.2a2.7 2.7 0 1 0 1.9 2.6V2.5h3.2c.2 2 1.8 3.6 4 3.8v.9Z"></path></svg>
+          <span>TikTok</span>
+        </a>
+        <a data-store-instagram href="https://www.instagram.com/houseoflords.ng_?bqrl=bnB3ZGd5OTlveDYy" target="_blank" rel="noreferrer" aria-label="House of Lords on Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle class="footer-social-dot" cx="17.5" cy="6.5" r="1"></circle></svg>
+          <span>Instagram</span>
+        </a>
+      </div>
+      <small>© <span id="year"></span> <span data-store-business>HOUSE OF LORDS</span>. MADE WITH INTENTION.</small>
+    </footer>
+
+    <div class="drawer-backdrop" hidden></div>
+    <aside class="cart-drawer" aria-label="Shopping bag" aria-hidden="true">
+      <div class="drawer-heading"><button class="icon-button drawer-close" type="button" aria-label="Close shopping bag">×</button><h2>Your bag <span class="drawer-item-count">(0)</span></h2><span></span></div>
+      <div class="cart-items"></div>
+      <div class="cart-empty"><p>Your bag is taking a breather.</p><a class="button button-outline" href="shop.html" data-close-cart>Explore the collection</a></div>
+      <div class="cart-summary" hidden>
+        <div><span>Subtotal</span><b class="cart-subtotal">₦0</b></div>
+        <div><span>Delivery</span><span data-store-delivery-note>Delivery timing and fees are confirmed with you based on your location before payment.</span></div>
+        <div class="cart-total"><span>Total</span><b class="cart-total-price">₦0</b></div>
+        <button class="button button-red checkout-button" type="button">Continue to checkout <span aria-hidden="true">↗</span></button>
+        <p>Payment and delivery are confirmed with our team.</p>
+      </div>
+    </aside>
+
+    <dialog class="product-dialog" aria-label="Product details">
+      <button class="dialog-close icon-button" type="button" aria-label="Close product details">×</button>
+      <div class="product-detail"></div>
+    </dialog>
+
+    <dialog class="checkout-dialog" aria-labelledby="checkout-title">
+      <button class="checkout-close icon-button" type="button" aria-label="Close checkout">×</button>
+      <p class="eyebrow">ONE LAST THING</p>
+      <h2 id="checkout-title">Your order,<br><em>your way.</em></h2>
+      <p class="checkout-intro">Share your details and order summary with our team on WhatsApp. We'll confirm delivery and payment with you.</p>
+      <section class="checkout-order" aria-label="Review your order">
+        <h3>Review your pieces</h3>
+        <div class="checkout-items"></div>
+        <div class="checkout-order-total"><span>Subtotal</span><b class="checkout-subtotal">₦0</b></div>
+      </section>
+      <form class="checkout-form" id="checkout-form">
+        <label for="checkout-name">Full name</label><input id="checkout-name" name="name" autocomplete="name" required>
+        <label for="checkout-phone">Phone number</label><input id="checkout-phone" name="phone" type="tel" autocomplete="tel" required>
+        <label for="checkout-location">Delivery area / city</label><input id="checkout-location" name="location" autocomplete="address-level2" required>
+        <button class="button button-red" type="submit">Send order on WhatsApp <span aria-hidden="true">↗</span></button>
+      </form>
+    </dialog>
+    <div class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

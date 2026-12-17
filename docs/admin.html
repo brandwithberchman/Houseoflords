@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0b0c">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Store Admin — House of Lords</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="catalog.js" defer></script>
+    <script src="admin.js" defer></script>
+  </head>
+  <body class="admin-page">
+    <header class="admin-topbar">
+      <a class="wordmark" href="index.html">HOUSEOFLORDS.NG</a>
+      <span class="admin-topbar-label">STORE ADMIN · SECURE ACCESS</span>
+      <div class="admin-topbar-links">
+        <a href="shop.html">View shop <span aria-hidden="true">↗</span></a>
+        <a href="index.html">Website <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <div class="admin-heading">
+        <div>
+          <p class="eyebrow">HOUSE OF LORDS · MANAGEMENT</p>
+          <h1>Store <em>admin.</em></h1>
+          <p>Track sales and orders, manage products and customers, and update your store profile.</p>
+        </div>
+        <div class="admin-stats" aria-label="Store summary" hidden>
+          <div><span>PRODUCTS</span><b id="product-count">0</b></div>
+          <div><span>NEW ORDERS</span><b id="new-order-count">0</b></div>
+        </div>
+      </div>
+
+      <section class="admin-connection" id="admin-connection" hidden>
+        <p class="eyebrow">SUPABASE CONNECTION</p>
+        <h2>Finish your Supabase setup.</h2>
+        <p id="admin-connection-message"></p>
+        <p>Run <code>supabase-schema.sql</code> in your Supabase SQL Editor. Add the Project URL and public anon key to <code>supabase-config.js</code>, create an Auth user, then add its UUID to <code>public.admin_users</code> using the SQL template. Never use a service-role key here.</p>
+      </section>
+
+      <section class="admin-login" id="admin-login" hidden>
+        <p class="eyebrow">SECURE STORE ACCESS</p>
+        <h2>Sign in to your store.</h2>
+        <p>Use an admin account created in your Supabase project's Authentication settings.</p>
+        <p class="admin-login-setup-note" id="admin-login-setup-note" hidden>Sign-in is locked until the Supabase setup above is complete.</p>
+        <form id="admin-login-form">
+          <label for="admin-email">Email</label>
+          <input id="admin-email" name="email" type="email" autocomplete="username" required>
+          <label for="admin-password">Password</label>
+          <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          <p class="admin-form-error" id="admin-login-error" role="alert"></p>
+          <button type="submit" class="button button-red">Sign in</button>
+          <button type="button" class="admin-login-sign-out" id="admin-reset-password">Forgot password?</button>
+          <p class="admin-login-help">Password reset links are sent by email. Make sure this admin page URL is allowed in your Supabase Auth URL Configuration.</p>
+          <button type="button" class="admin-login-sign-out" id="admin-login-sign-out" hidden>Sign out</button>
+        </form>
+      </section>
+
+      <section class="admin-login" id="admin-password-recovery" hidden>
+        <p class="eyebrow">SECURE STORE ACCESS</p>
+        <h2>Choose a new password.</h2>
+        <p>Enter a new password for your admin account.</p>
+        <form id="admin-password-recovery-form">
+          <label for="admin-new-password">New password</label>
+          <input id="admin-new-password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+          <label for="admin-confirm-password">Confirm new password</label>
+          <input id="admin-confirm-password" name="password-confirmation" type="password" autocomplete="new-password" minlength="8" required>
+          <p class="admin-form-error" id="admin-password-recovery-error" role="alert"></p>
+          <button type="submit" class="button button-red">Update password</button>
+        </form>
+      </section>
+
+      <div id="admin-workspace" hidden>
+        <aside class="admin-notice" id="admin-mode-notice" role="note">
+          <span id="admin-mode-message"></span>
+          <button type="button" id="admin-sign-out" hidden>Sign out</button>
+        </aside>
+        <p class="admin-load-error" id="admin-load-error" role="alert"></p>
+
+        <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+          <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" aria-controls="dashboard-panel" data-admin-tab="dashboard-panel">Dashboard</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="products-panel" data-admin-tab="products-panel">Products</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="gallery-panel" data-admin-tab="gallery-panel">Gallery</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="orders-panel" data-admin-tab="orders-panel">Orders <span id="orders-tab-count">0</span></button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="customers-panel" data-admin-tab="customers-panel">Customers</button>
+          <button type="button" class="admin-tab" role="tab" aria-selected="false" aria-controls="settings-panel" data-admin-tab="settings-panel">Settings</button>
+        </div>
+
+        <section class="admin-panel" id="dashboard-panel" role="tabpanel">
+          <div class="admin-section-heading">
+            <div><p class="eyebrow">STORE OVERVIEW</p><h2>Dashboard</h2></div>
+            <span class="admin-note">Revenue includes confirmed and fulfilled orders.</span>
+          </div>
+          <div class="admin-dashboard-metrics">
+            <article><span>CONFIRMED SALES</span><b id="dashboard-sales-count">0</b><small>Confirmed + fulfilled orders</small></article>
+            <article><span>CONFIRMED REVENUE</span><b id="dashboard-revenue">₦0</b><small>All time · confirmed + fulfilled</small></article>
+            <article><span>ALL ORDERS</span><b id="dashboard-order-count">0</b><small>Including cancelled orders</small></article>
+            <article><span>NEW ENQUIRIES</span><b id="dashboard-new-orders">0</b><small>Waiting for a response</small></article>
+          </div>
+          <div class="admin-dashboard-columns">
+            <section class="admin-dashboard-section">
+              <h3>Recent orders</h3>
+              <div id="dashboard-recent-orders" class="admin-dashboard-list"></div>
+            </section>
+            <section class="admin-dashboard-section">
+              <h3>Orders by status</h3>
+              <div id="dashboard-status-breakdown" class="admin-status-breakdown"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="admin-panel" id="products-panel" role="tabpanel" hidden>
+          <div class="admin-section-heading">
+            <div><p class="eyebrow">THE FIRST DROP</p><h2>Products</h2></div>
+            <button type="button" class="button button-red" id="add-product">Add product <span aria-hidden="true">+</span></button>
+          </div>
+          <p class="admin-feedback" id="product-feedback" role="status" aria-live="polite"></p>
+          <div class="admin-product-list" id="admin-product-list"></div>
+        </section>
+
+        <section class="admin-panel" id="gallery-panel" role="tabpanel" hidden>
+          <div class="admin-section-heading">
+            <div><p class="eyebrow">THE PEOPLE BEHIND THE HOUSE</p><h2>Gallery media</h2></div>
+          </div>
+          <form class="admin-gallery-form" id="gallery-form">
+            <label for="gallery-file">Photo or short video</label>
+            <input id="gallery-file" name="file" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required>
+            <small>Photos: JPG, PNG, or WebP up to 5 MB. Videos: MP4 or WebM, maximum 10 MB per video.</small>
+            <label for="gallery-caption">Caption</label>
+            <input id="gallery-caption" name="caption" maxlength="100" required>
+            <p class="admin-feedback" id="gallery-feedback" role="status" aria-live="polite"></p>
+            <button type="submit" class="button button-red">Upload to gallery</button>
+          </form>
+          <div class="admin-gallery-list" id="admin-gallery-list"></div>
+        </section>
+
+        <section class="admin-panel" id="orders-panel" role="tabpanel" hidden>
+          <div class="admin-section-heading">
+            <div><p class="eyebrow">CHECKOUT ENQUIRIES</p><h2>Orders</h2></div>
+            <span class="admin-note" id="orders-storage-note">Orders are saved in this browser.</span>
+            <span class="admin-note">Orders are hidden from admin after four months.</span>
+          </div>
+          <p class="admin-feedback" id="order-feedback" role="status" aria-live="polite"></p>
+          <div class="admin-order-list" id="admin-order-list"></div>
+        </section>
+
+        <section class="admin-panel" id="customers-panel" role="tabpanel" hidden>
+          <div class="admin-section-heading">
+            <div><p class="eyebrow">CUSTOMER DIRECTORY</p><h2>Customers</h2></div>
+            <span class="admin-note">Customer histories are grouped by phone number.</span>
+          </div>
+          <div class="admin-customer-list" id="admin-customer-list"></div>
+        </section>
+
+        <section class="admin-panel" id="settings-panel" role="tabpanel" hidden>
+          <div class="admin-section-heading">
+            <div><p class="eyebrow">STORE PROFILE</p><h2>Settings</h2></div>
+          </div>
+          <form class="admin-settings-form" id="admin-settings-form">
+            <div class="admin-settings-grid">
+              <div>
+                <label for="settings-business-name">Business name</label>
+                <input id="settings-business-name" name="business_name" maxlength="100" required>
+              </div>
+              <div>
+                <label for="settings-location">Business location</label>
+                <input id="settings-location" name="location" maxlength="120" required>
+              </div>
+              <div>
+                <label for="settings-whatsapp">WhatsApp number</label>
+                <input id="settings-whatsapp" name="whatsapp_number" type="tel" autocomplete="tel" required>
+                <small>Include the country code, e.g. +234...</small>
+              </div>
+              <div>
+                <label for="settings-contact-email">Contact email</label>
+                <input id="settings-contact-email" name="contact_email" type="email" autocomplete="email">
+              </div>
+              <div class="admin-settings-wide">
+                <label for="settings-instagram">Instagram profile URL</label>
+                <input id="settings-instagram" name="instagram_url" type="url" placeholder="https://www.instagram.com/your-account/">
+              </div>
+              <div class="admin-settings-wide admin-delivery-setting">
+                <span class="admin-setting-label">Delivery fee policy</span>
+                <b>Confirmed manually before payment</b>
+                <small>No fixed fee is charged by the website. Edit the customer-facing delivery note below.</small>
+              </div>
+              <div class="admin-settings-wide">
+                <label for="settings-delivery-note">Delivery information shown on the website</label>
+                <textarea id="settings-delivery-note" name="delivery_note" rows="3" maxlength="300" required></textarea>
+              </div>
+            </div>
+            <p class="admin-feedback" id="settings-feedback" role="status" aria-live="polite"></p>
+            <button type="submit" class="button button-red">Save settings</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <dialog class="admin-dialog" id="product-dialog" aria-labelledby="product-dialog-title">
+      <form class="admin-form" id="product-form">
+        <div class="admin-dialog-heading">
+          <div><p class="eyebrow">CATALOGUE</p><h2 id="product-dialog-title">Add a product</h2></div>
+          <button type="button" class="icon-button admin-dialog-close" aria-label="Close product form">×</button>
+        </div>
+        <input type="hidden" name="id">
+        <label for="product-name">Product name</label>
+        <input id="product-name" name="name" maxlength="70" required>
+        <div class="admin-form-row">
+          <div>
+            <label for="product-colour">Colour</label>
+            <select id="product-colour" name="colour" required><option value="Black">Black</option><option value="White">White</option></select>
+          </div>
+          <div>
+            <label for="product-category">Collection</label>
+            <select id="product-category" name="category" required><option value="men">Men</option><option value="women">Women</option></select>
+          </div>
+        </div>
+        <label for="product-price">Price (NGN)</label>
+        <input id="product-price" name="price" type="number" min="1" step="1" required>
+        <label for="product-image">Product image</label>
+        <input id="product-image" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+        <p class="admin-image-help">Upload a JPG, PNG, or WebP image (maximum 5 MB).</p>
+        <div class="admin-image-preview" id="product-image-preview" hidden>
+          <img id="product-image-preview-img" alt="Selected product image preview">
+          <span id="product-image-preview-label"></span>
+        </div>
+        <label for="product-badge">Product label</label>
+        <input id="product-badge" name="badge" maxlength="40" placeholder="THE FIRST DROP" required>
+        <fieldset class="admin-size-options">
+          <legend>Available sizes</legend>
+          <label><input type="checkbox" name="sizes" value="S" checked> S</label>
+          <label><input type="checkbox" name="sizes" value="M" checked> M</label>
+          <label><input type="checkbox" name="sizes" value="L" checked> L</label>
+          <label><input type="checkbox" name="sizes" value="XL" checked> XL</label>
+        </fieldset>
+        <p class="admin-form-error" id="product-form-error" role="alert"></p>
+        <div class="admin-form-actions">
+          <button type="button" class="button button-outline" id="cancel-product">Cancel</button>
+          <button type="submit" class="button button-red">Save product</button>
+        </div>
+      </form>
+    </dialog>
+
+    <footer class="admin-footer"><span>HOUSE OF LORDS · STORE ADMIN</span><a href="index.html">Return to website</a></footer>
+  </body>
+</html>
